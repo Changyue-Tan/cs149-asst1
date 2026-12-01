@@ -1,0 +1,12 @@
+CompileFlags:
+  Add:
+    - -std=c++23
+    - -Wall
+    - -Wextra
+    - -Wpedantic
+
+Diagnostics:
+  # Enable code cleanliness checks via clang-tidy
+  ClangTidy:
+    # Add: [bugprone-*, modernity-*, performance-*, readability-*]
+    Add: [modernity-*, performance-*]

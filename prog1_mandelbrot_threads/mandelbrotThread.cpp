@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <thread>
-
-#include "CycleTimer.h"
+#include <stdlib.h>
+#include "../common/CycleTimer.h"
 
 typedef struct {
     float x0, x1;
@@ -35,7 +35,23 @@ void workerThreadStart(WorkerArgs * const args) {
     // program that uses two threads, thread 0 could compute the top
     // half of the image and thread 1 could compute the bottom half.
 
-    printf("Hello world from thread %d\n", args->threadId);
+    // printf("Hello world from thread %d\n", args->threadId);
+
+    // work for each thread:
+    int rows_per_thread = (args->height + args->numThreads -1) + args->numThreads ;
+    int self_start_row = rows_per_thread * args->threadId;
+    int self_number_of_row = args->threadId == args->numThreads - 1 ? args->height - self_start_row : rows_per_thread;
+
+    mandelbrotSerial(args->x0, 
+                    args->y0,
+                    args->x1,
+                    args->y1,
+                    args->width,
+                    args->height,
+                    self_start_row,
+                    self_number_of_row,
+                    args->maxIterations,
+                    args->output);
 }
 
 //
