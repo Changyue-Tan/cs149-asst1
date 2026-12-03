@@ -37,21 +37,25 @@ void workerThreadStart(WorkerArgs * const args) {
 
     // printf("Hello world from thread %d\n", args->threadId);
 
-    // work for each thread:
-    int rows_per_thread = (args->height + args->numThreads -1) + args->numThreads ;
-    int self_start_row = rows_per_thread * args->threadId;
-    int self_number_of_row = args->threadId == args->numThreads - 1 ? args->height - self_start_row : rows_per_thread;
+    double startTime = CycleTimer::currentSeconds();
 
-    mandelbrotSerial(args->x0, 
-                    args->y0,
-                    args->x1,
-                    args->y1,
-                    args->width,
-                    args->height,
-                    self_start_row,
-                    self_number_of_row,
-                    args->maxIterations,
-                    args->output);
+    // Interleaved rows: thread i computes rows i, i+numThreads, ...
+    // so expensive and cheap regions are shared across threads.
+    for (unsigned int row = args->threadId; row < args->height; row += args->numThreads) {
+        mandelbrotSerial(args->x0,
+                         args->y0,
+                         args->x1,
+                         args->y1,
+                         args->width,
+                         args->height,
+                         row,
+                         1,
+                         args->maxIterations,
+                         args->output);
+    }
+
+    double endTime = CycleTimer::currentSeconds();
+    printf("Thread %d: %.3f ms\n", args->threadId, (endTime - startTime) * 1000);
 }
 
 //
@@ -94,14 +98,14 @@ void mandelbrotThread(
       
         args[i].threadId = i;
     }
-
+    
     // Spawn the worker threads.  Note that only numThreads-1 std::threads
     // are created and the main application thread is used as a worker
     // as well.
     for (int i=1; i<numThreads; i++) {
         workers[i] = std::thread(workerThreadStart, &args[i]);
     }
-    
+
     workerThreadStart(&args[0]);
 
     // join worker threads
