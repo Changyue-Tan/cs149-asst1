@@ -1,0 +1,13 @@
+*.o
+*.exe
+*.out
+*.log
+*.stats
+*.csv
+*.txt
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
